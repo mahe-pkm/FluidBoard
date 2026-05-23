@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  fluidboard:
+    container_name: fluidboard-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "7777:7777"
+    environment:
+      - NODE_ENV=production
+      - PORT=7777
+    restart: unless-stopped

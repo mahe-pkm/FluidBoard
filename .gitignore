@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Scratch debug scripts
+scratch_test.js
+find_paths.js
+read_last_steps.js
+search_keyboard.js
+search_main.js
+search_select_tool.js
+check_overlaps.py
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

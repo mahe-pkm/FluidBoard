@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FluidBoard — Collaborate. Create. Innovate.</title>
+  <!-- Modern Typography from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+
+  <!-- Background Canvas -->
+  <canvas id="canvas"></canvas>
+
+  <!-- Top Navigation & Collab Bar -->
+  <header class="glass-panel main-header">
+    <div class="header-logo">
+      <a href="#" class="logo-link">
+        <svg class="logo-icon-svg" width="34" height="34" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="iconOutlineGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3b82f6" />
+              <stop offset="100%" stop-color="#06b6d4" />
+            </linearGradient>
+            <linearGradient id="avatarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#8b5cf6" />
+              <stop offset="100%" stop-color="#06b6d4" />
+            </linearGradient>
+            <linearGradient id="bubbleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#a855f7" />
+              <stop offset="100%" stop-color="#ec4899" />
+            </linearGradient>
+          </defs>
+          <path class="logo-box-outline" d="M 6 3 H 24 C 27.86 3 31 6.14 31 10 V 18 C 31 22.42 27.42 26 23 26 C 18.58 26 18 22 13 22 C 8 22 5 25.5 3 22 V 10 C 3 6.14 6.14 3 6 3 Z" stroke="url(#iconOutlineGrad)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M 9.5 17.5 L 20.5 6.5 L 22.5 8.5 L 11.5 19.5 Z" fill="currentColor" class="logo-stylus-body" />
+          <path d="M 9.5 17.5 L 7 20 L 11.5 19.5 Z" fill="currentColor" class="logo-stylus-tip" opacity="0.9" />
+          <path d="M 20.5 6.5 L 22.5 8.5 L 23.5 7.5 L 21.5 5.5 Z" fill="#64748b" class="logo-stylus-eraser" />
+          <path class="logo-drawn-wave" d="M 7.5 20.5 Q 12 15, 17 21 T 25 18" stroke="url(#iconOutlineGrad)" stroke-width="2" stroke-linecap="round" fill="none" />
+          <g transform="translate(18, 5)">
+            <path class="logo-speech-bubble" d="M 7 1 H 11 C 12.1 1 13 1.9 13 3 V 5 C 13 6.1 12.1 7 11 7 H 9 L 7 9 V 7 C 5.9 7 5 6.1 5 5 V 3 C 5 1.9 5.9 1 7 1 Z" fill="url(#bubbleGrad)" />
+            <circle cx="8" cy="4" r="0.6" fill="white" />
+            <circle cx="9.5" cy="4" r="0.6" fill="white" />
+            <circle cx="11" cy="4" r="0.6" fill="white" />
+            <circle cx="3" cy="7.5" r="2" fill="url(#avatarGrad)" />
+            <path d="M 0.5 12 C 0.5 10 2 9.5 3 9.5 C 4 9.5 5.5 10 5.5 12 H 0.5 Z" fill="url(#avatarGrad)" />
+            <circle cx="9.5" cy="9.5" r="1.8" fill="#06b6d4" />
+            <path d="M 7.5 13.5 C 7.5 11.8 8.8 11.3 9.5 11.3 C 10.2 11.3 11.5 11.8 11.5 13.5 H 7.5 Z" fill="#06b6d4" />
+          </g>
+        </svg>
+        <div class="logo-text-group">
+          <div class="logo-brand">
+            <span class="logo-fluid">Fluid</span>
+            <span class="logo-board">Board</span>
+          </div>
+          <span class="logo-tagline">Collaborate. Create. Innovate.</span>
+        </div>
+      </a>
+    </div>
+    
+    <div class="board-tabs-wrapper">
+      <button class="board-tabs-scroll-btn" id="btnScrollTabsLeft" title="Scroll Left" style="display: none;">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+      <div class="board-tabs" id="boardTabs">
+        <!-- Rendered dynamically via state & main.js -->
+      </div>
+      <button class="board-tabs-scroll-btn" id="btnScrollTabsRight" title="Scroll Right" style="display: none;">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+      <button class="btn-icon-small" id="btnAddBoard" title="Add New Board">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="room-status-bar">
+      <div class="connection-indicator offline" id="connIndicator">
+        <span class="indicator-dot"></span>
+        <span class="indicator-text" id="connText">Offline Mode</span>
+      </div>
+      
+      <!-- Copy invite button is always visible (outside the hidden room-details on mobile) -->
+      <button class="btn-icon-small" id="btnCopyInvite" title="Copy Invite Link" aria-label="Copy Invite Link" style="display: none;">
+        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+
+      <div class="divider"></div>
+      
+      <div class="room-details" id="roomDetails" style="display: none;">
+        <span class="room-label">Room:</span>
+        <span class="room-id-tag" id="roomIdDisplay">Lobby</span>
+      </div>
+
+      <button class="btn btn-primary btn-small" id="btnShowCollabModal">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        <span>Collaborate</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Main Toolbar (Bottom Center) -->
+  <nav class="glass-panel main-toolbar" id="toolbar">
+    <button class="tool-btn active" data-tool="select" id="tool-select" aria-label="Select / Move (V)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><polygon points="3 11 22 2 13 21 11 13 3 11"></polygon></svg>
+      <span class="tooltip">Select (V)</span>
+    </button>
+    <button class="tool-btn" data-tool="pencil" id="tool-pencil" aria-label="Pencil (P)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+      <span class="tooltip">Pencil (P)</span>
+    </button>
+    <button class="tool-btn" data-tool="calligraphy" id="tool-calligraphy" aria-label="Calligraphy Pen">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M20 4L8.5 15.5M8.5 15.5L4 20M8.5 15.5L6 13M20 4L18 6M20 4L17.5 2"></path></svg>
+      <span class="tooltip">Calligraphy</span>
+    </button>
+    <button class="tool-btn" data-tool="highlighter" id="tool-highlighter" aria-label="Highlighter (H)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 2l4 4"></path><path d="M7.5 12.5l9-9a2 2 0 0 1 2.83 0l2.17 2.17a2 2 0 0 1 0 2.83l-9 9-4.5 1.5 1.5-4.5z"></path><path d="M3 22h18"></path></svg>
+      <span class="tooltip">Highlighter (H)</span>
+    </button>
+    
+    <div class="dropdown-trigger-container">
+      <button class="tool-btn" data-tool="shape" id="tool-shape" aria-label="Shapes (S)">
+        <svg id="active-shape-icon" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+        <span class="tooltip">Shapes (S)</span>
+      </button>
+      
+      <!-- Shape Picker Popover -->
+      <div class="glass-panel shape-picker-popover" id="shapePickerPopover">
+        <div class="shape-grid">
+          <button class="shape-picker-btn active" data-shape="rectangle" title="Rectangle">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="ellipse" title="Ellipse">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="line" title="Line">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="19" x2="19" y2="5"></line></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="arrow" title="Arrow">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="19" x2="19" y2="5"></line><polyline points="12 5 19 5 19 12"></polyline></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="triangle" title="Triangle">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 3 22 21 2 21"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="right_triangle" title="Right Triangle">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="4 3 4 21 20 21"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="diamond" title="Diamond">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 22 12 12 22 2 12"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="pentagon" title="Pentagon">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 22 9.5 18 21 6 21 2 9.5"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="hexagon" title="Hexagon">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="star" title="Star">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 15 9 22 9 17 14 19 21 12 17 5 21 7 14 2 9 9 9"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="heart" title="Heart">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="cloud" title="Cloud">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 8.58"></path></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="chevron" title="Chevron">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="4 6 14 6 20 12 14 18 4 18 10 12"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="speech_bubble" title="Speech Bubble">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="rounded_rect" title="Rounded Rectangle">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" ry="5"></rect></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="octagon" title="Octagon">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="8 2 16 2 22 8 22 16 16 22 8 22 2 16 2 8"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="parallelogram" title="Parallelogram">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="6 4 22 4 18 20 2 20"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="trapezoid" title="Trapezoid">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="7 4 17 4 22 20 2 20"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="star6" title="6-Point Star">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 14.5 8 21 8 16 12.5 18 19 12 15 6 19 8 12.5 3 8 9.5 8"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="cross" title="Cross / Plus">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="9 2 15 2 15 9 22 9 22 15 15 15 15 22 9 22 9 15 2 15 2 9 9 9"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="no_entry" title="No Entry">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><line x1="4" y1="12" x2="20" y2="12"></line></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="arrow_right_block" title="Block Arrow">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="2 8 14 8 14 4 22 12 14 20 14 16 2 16"></polygon></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="biarrow" title="Double Arrow">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="15 8 19 12 15 16"></polyline><polyline points="9 8 5 12 9 16"></polyline></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="document_shape" title="Document">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M4 4h16v14c0 0-4 3-8 0s-8 0-8 0z"></path></svg>
+          </button>
+          <button class="shape-picker-btn" data-shape="manual_input" title="Manual Input">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><polygon points="2 8 22 4 22 20 2 20"></polygon></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <button class="tool-btn" data-tool="connector" id="tool-connector" aria-label="Connector Line (C)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+        <circle cx="6" cy="6" r="2.5" fill="none"></circle>
+        <circle cx="18" cy="18" r="2.5" fill="none"></circle>
+        <line x1="8.5" y1="8.5" x2="15.5" y2="15.5"></line>
+        <polygon points="12 16 16 16 16 12" fill="currentColor"></polygon>
+      </svg>
+      <span class="tooltip">Connector (C)</span>
+    </button>
+
+    <button class="tool-btn" data-tool="penconnector" id="tool-penconnector" aria-label="Pen Connector (J)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+        <!-- Pen nib tip -->
+        <path d="M15 3 L21 9 L9 21 L3 21 L3 15 Z" fill="none"></path>
+        <!-- Arrow at start -->
+        <polygon points="3 15 5 19 7 15" fill="currentColor" stroke="none"></polygon>
+        <!-- Arrow at end -->
+        <polygon points="21 9 17 9 21 13" fill="currentColor" stroke="none"></polygon>
+        <line x1="7" y1="17" x2="17" y2="7"></line>
+      </svg>
+      <span class="tooltip">Pen Connector (J)</span>
+    </button>
+
+    <button class="tool-btn" data-tool="text" id="tool-text" aria-label="Text (T)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><polyline points="4 7 4 4 20 4 20 7"></polyline><line x1="9" y1="20" x2="15" y2="20"></line><line x1="12" y1="4" x2="12" y2="20"></line></svg>
+      <span class="tooltip">Text (T)</span>
+    </button>
+    <button class="tool-btn" data-tool="sticky" id="tool-sticky" aria-label="Sticky Note">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+      <span class="tooltip">Sticky (S)</span>
+    </button>
+    <button class="tool-btn" data-tool="zone" id="tool-zone" aria-label="Group Zone (Z)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none" stroke-dasharray="3 2"><rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect><line x1="9" y1="3" x2="9" y2="6"></line><line x1="15" y1="3" x2="15" y2="6"></line></svg>
+      <span class="tooltip">Group Zone (Z)</span>
+    </button>
+    <button class="tool-btn" id="btnUploadImage" aria-label="Add Image">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+      <span class="tooltip">Add Image</span>
+    </button>
+    <button class="tool-btn" data-tool="clipart" id="tool-clipart" aria-label="Clipart Library (L)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+      </svg>
+      <span class="tooltip">Clipart (L)</span>
+    </button>
+    <button class="tool-btn" data-tool="eraser" id="tool-eraser" aria-label="Eraser (E)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M20 20H7L3 16C2 15 2 13 3 12L13 2C14 1 16 1 17 2L21 6C22 7 22 9 21 10L12 19L20 20Z"></path><line x1="17" y1="17" x2="7" y2="7"></line></svg>
+      <span class="tooltip">Eraser (E)</span>
+    </button>
+    <button class="tool-btn" data-tool="grab" id="tool-grab" aria-label="Pan / Grab (Space)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M18 11V6a2 2 0 0 0-4 0v1M14 7V4a2 2 0 0 0-4 0v6M10 5.5V3a2 2 0 0 0-4 0v9"></path><path d="M18 11a2 2 0 0 1 4 0v5a8 8 0 0 1-8 8h-2c-2.5 0-4.8-1.3-6.3-3.3L3 17"></path></svg>
+      <span class="tooltip">Pan/Grab (G)</span>
+    </button>
+    
+    <div class="divider-v"></div>
+
+    <button class="tool-btn" data-tool="laser" id="tool-laser" aria-label="Laser Pointer (K)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+      </svg>
+      <span class="tooltip">Laser (K)</span>
+    </button>
+    <button class="tool-btn" data-tool="spotlight" id="tool-spotlight" aria-label="Spotlight (I)">
+      <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none">
+        <circle cx="12" cy="12" r="8"></circle>
+        <line x1="12" y1="2" x2="12" y2="4"></line>
+        <line x1="12" y1="20" x2="12" y2="22"></line>
+        <line x1="2" y1="12" x2="4" y2="12"></line>
+        <line x1="20" y1="12" x2="22" y2="12"></line>
+      </svg>
+      <span class="tooltip">Spotlight (I)</span>
+    </button>
+  </nav>
+
+  <!-- Left Side Styling Properties Panel -->
+  <aside class="glass-panel properties-panel" id="propertiesPanel">
+    <div class="properties-header">
+      <h3>Properties</h3>
+      <button class="btn-close" id="btnCloseProperties" title="Collapse Panel">&times;</button>
+    </div>
+
+    <div class="panel-section" id="strokeColorSection">
+      <span class="section-title">Stroke Color</span>
+      <div class="color-palette" id="strokePalette">
+        <!-- Built-in premium colors will be dynamically generated or set -->
+        <button class="color-swatch active" style="background-color: #000000; border: 1px solid var(--border-hover);" data-color="#000000" title="Black"></button>
+        <button class="color-swatch" style="background-color: #ffffff; border: 1px solid var(--border-color);" data-color="#ffffff" title="White"></button>
+        <button class="color-swatch" style="background-color: #ff4757;" data-color="#ff4757" title="Coral Red"></button>
+        <button class="color-swatch" style="background-color: #2ed573;" data-color="#2ed573" title="Lime Green"></button>
+        <button class="color-swatch" style="background-color: #1e90ff;" data-color="#1e90ff" title="Electric Blue"></button>
+        <button class="color-swatch" style="background-color: #ffa502;" data-color="#ffa502" title="Orange Gold"></button>
+        <button class="color-swatch" style="background-color: #00d2d3;" data-color="#00d2d3" title="Turquoise"></button>
+        <button class="color-swatch" style="background-color: #9b59b6;" data-color="#9b59b6" title="Amethyst Purple"></button>
+        <button class="color-swatch custom-color-btn" title="Custom Color">
+          <input type="color" id="strokeCustomColor" value="#000000">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="fillStyleSection">
+      <span class="section-title">Fill Style</span>
+      <div class="fill-style-options">
+        <button class="btn btn-outline active" data-fill="none" id="fill-none">None</button>
+        <button class="btn btn-outline" data-fill="semi" id="fill-semi">Semi</button>
+        <button class="btn btn-outline" data-fill="solid" id="fill-solid">Solid</button>
+      </div>
+      <div class="color-palette" id="fillPalette" style="display: none; margin-top: 10px;">
+        <button class="color-swatch active" style="background-color: transparent; border: 1px dashed var(--fg-muted);" data-color="transparent" title="None"></button>
+        <button class="color-swatch" style="background-color: #ff4757;" data-color="#ff4757" title="Coral Red"></button>
+        <button class="color-swatch" style="background-color: #2ed573;" data-color="#2ed573" title="Lime Green"></button>
+        <button class="color-swatch" style="background-color: #1e90ff;" data-color="#1e90ff" title="Electric Blue"></button>
+        <button class="color-swatch" style="background-color: #ffa502;" data-color="#ffa502" title="Orange Gold"></button>
+        <button class="color-swatch" style="background-color: #00d2d3;" data-color="#00d2d3" title="Turquoise"></button>
+        <button class="color-swatch" style="background-color: #9b59b6;" data-color="#9b59b6" title="Amethyst Purple"></button>
+        <button class="color-swatch custom-color-btn" title="Custom Color">
+          <input type="color" id="fillCustomColor" value="#ff4757">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="strokeWidthSection">
+      <span class="section-title">Stroke Width</span>
+      <div class="stroke-width-options">
+        <button class="btn btn-outline active" data-width="2" id="width-thin">Thin</button>
+        <button class="btn btn-outline" data-width="5" id="width-med">Med</button>
+        <button class="btn btn-outline" data-width="10" id="width-thick">Thick</button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="strokeStyleSection">
+      <span class="section-title">Stroke Style</span>
+      <div class="stroke-style-options">
+        <button class="btn btn-outline active" data-style="solid" id="style-solid" title="Solid Line">
+          <svg viewBox="0 0 24 24" width="24" height="8" stroke="currentColor" stroke-width="2" fill="none"><line x1="0" y1="4" x2="24" y2="4"></line></svg>
+        </button>
+        <button class="btn btn-outline" data-style="dashed" id="style-dashed" title="Dashed Line">
+          <svg viewBox="0 0 24 24" width="24" height="8" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" fill="none"><line x1="0" y1="4" x2="24" y2="4"></line></svg>
+        </button>
+        <button class="btn btn-outline" data-style="dotted" id="style-dotted" title="Dotted Line">
+          <svg viewBox="0 0 24 24" width="24" height="8" stroke="currentColor" stroke-width="2.5" stroke-dasharray="1 3.5" fill="none"><line x1="0" y1="4" x2="24" y2="4"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="panel-section" id="opacitySection">
+      <div class="slider-header">
+        <span class="section-title">Opacity</span>
+        <span class="slider-value" id="opacityValueDisplay">100%</span>
+      </div>
+      <input type="range" id="opacitySlider" min="10" max="100" value="100" class="premium-slider">
+    </div>
+
+    <!-- Pen Connector Arrow Style (only shown when penconnector is selected) -->
+    <div class="panel-section" id="penConnectorStyleSection" style="display: none;">
+      <span class="section-title">Arrow Styles</span>
+
+      <div class="arrow-style-row">
+        <span class="arrow-style-label">Start</span>
+        <div class="arrow-style-options" id="startArrowStyleOptions">
+          <button class="arrow-style-btn active" data-style="arrow" title="Filled Arrow">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="currentColor">
+              <line x1="0" y1="7" x2="15" y2="7" stroke="currentColor" stroke-width="2"/>
+              <polygon points="15,3 22,7 15,11"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="open" title="Open Chevron">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="0" y1="7" x2="15" y2="7"/>
+              <polyline points="15,3 22,7 15,11"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="dot" title="Dot / Rounded">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="currentColor">
+              <line x1="0" y1="7" x2="14" y2="7" stroke="currentColor" stroke-width="2"/>
+              <circle cx="18" cy="7" r="4"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="diamond" title="Diamond">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="currentColor">
+              <line x1="0" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="2"/>
+              <polygon points="12,2 22,7 12,12 11,7"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="anchor" title="Anchor / Bar">
+            <svg viewBox="0 0 22 14" width="22" height="14" stroke="currentColor" stroke-width="2" fill="none">
+              <line x1="0" y1="7" x2="17" y2="7"/>
+              <line x1="19" y1="2" x2="19" y2="12"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="none" title="None">
+            <svg viewBox="0 0 22 14" width="22" height="14" stroke="currentColor" stroke-width="2" fill="none">
+              <line x1="0" y1="7" x2="22" y2="7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="arrow-style-row" style="margin-top:8px;">
+        <span class="arrow-style-label">End</span>
+        <div class="arrow-style-options" id="endArrowStyleOptions">
+          <button class="arrow-style-btn active" data-style="arrow" title="Filled Arrow">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="currentColor">
+              <line x1="0" y1="7" x2="15" y2="7" stroke="currentColor" stroke-width="2"/>
+              <polygon points="15,3 22,7 15,11"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="open" title="Open Chevron">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="0" y1="7" x2="15" y2="7"/>
+              <polyline points="15,3 22,7 15,11"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="dot" title="Dot / Rounded">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="currentColor">
+              <line x1="0" y1="7" x2="14" y2="7" stroke="currentColor" stroke-width="2"/>
+              <circle cx="18" cy="7" r="4"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="diamond" title="Diamond">
+            <svg viewBox="0 0 22 14" width="22" height="14" fill="currentColor">
+              <line x1="0" y1="7" x2="11" y2="7" stroke="currentColor" stroke-width="2"/>
+              <polygon points="12,2 22,7 12,12 11,7"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="anchor" title="Anchor / Bar">
+            <svg viewBox="0 0 22 14" width="22" height="14" stroke="currentColor" stroke-width="2" fill="none">
+              <line x1="0" y1="7" x2="17" y2="7"/>
+              <line x1="19" y1="2" x2="19" y2="12"/>
+            </svg>
+          </button>
+          <button class="arrow-style-btn" data-style="none" title="None">
+            <svg viewBox="0 0 22 14" width="22" height="14" stroke="currentColor" stroke-width="2" fill="none">
+              <line x1="0" y1="7" x2="22" y2="7"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-section" id="laserColorSection" style="display: none;">
+      <span class="section-title">Laser Color</span>
+      <div class="color-palette" id="laserPalette">
+        <button class="color-swatch active" style="background-color: #ff4757; border: 1px solid var(--border-hover);" data-color="#ff4757" title="Neon Red"></button>
+        <button class="color-swatch" style="background-color: #bd00ff; border: 1px solid var(--border-color);" data-color="#bd00ff" title="UV Purple"></button>
+        <button class="color-swatch" style="background-color: #ffffff; border: 1px solid var(--border-color);" data-color="#ffffff" title="White Glow"></button>
+      </div>
+    </div>
+
+    <div class="panel-section sticky-color-section" id="stickyColorSection" style="display: none;">
+      <span class="section-title">Sticky Color</span>
+      <div class="sticky-color-palette">
+        <button class="sticky-color-swatch active" data-sticky-color="#fff9c4" style="background-color: #fff9c4;" title="Yellow"></button>
+        <button class="sticky-color-swatch" data-sticky-color="#ffd6e0" style="background-color: #ffd6e0;" title="Pink"></button>
+        <button class="sticky-color-swatch" data-sticky-color="#c3f0ca" style="background-color: #c3f0ca;" title="Green"></button>
+        <button class="sticky-color-swatch" data-sticky-color="#bde0fb" style="background-color: #bde0fb;" title="Blue"></button>
+        <button class="sticky-color-swatch" data-sticky-color="#e8d5f5" style="background-color: #e8d5f5;" title="Purple"></button>
+      </div>
+    </div>
+
+    <div class="panel-section selection-only-actions" id="selectionActions" style="display: none;">
+      <div class="divider"></div>
+      <span class="section-title">Layers / Actions</span>
+      <div class="action-grid">
+        <button class="btn btn-outline btn-small" id="btnBringToFront" title="Bring to Front">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"></polygon><polyline points="2 12.5 12 19 22 12.5"></polyline></svg>
+          <span>Front</span>
+        </button>
+        <button class="btn btn-outline btn-small" id="btnSendToBack" title="Send to Back">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="2 17 12 23 22 17"></polyline><polyline points="2 12 12 18 22 12"></polyline><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"></polygon></svg>
+          <span>Back</span>
+        </button>
+        <button class="btn btn-outline btn-small" id="btnDuplicate" title="Duplicate (Ctrl+D)">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          <span>Clone</span>
+        </button>
+        <button class="btn btn-outline btn-small btn-danger" id="btnDeleteSelected" title="Delete Selection (Del)">
+          <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Floating Toggle Button for Properties (Mobile/Collapse) -->
+  <button class="glass-panel floating-toggle-btn" id="btnOpenProperties" title="Open Properties" style="display: none;">
+    <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2.2" fill="none"><path d="M12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 14.7255 3.09032 17.1962 4.85857 19C5.03522 19.1766 5.17662 19.3995 5.25304 19.6455C5.32946 19.8914 5.33777 20.1506 5.27708 20.4011L5.0505 21.3323C4.95764 21.7139 5.2476 22 5.63935 22H12Z"></path><circle cx="7.5" cy="10.5" r="1.5" fill="currentColor"></circle><circle cx="11.5" cy="7.5" r="1.5" fill="currentColor"></circle><circle cx="16.5" cy="9.5" r="1.5" fill="currentColor"></circle><circle cx="15.5" cy="14.5" r="1.5" fill="currentColor"></circle></svg>
+  </button>
+
+  <!-- Right Side Clipart Library Panel -->
+  <aside class="glass-panel clipart-panel" id="clipartPanel">
+    <div class="clipart-header">
+      <h3>Clipart Library</h3>
+      <button class="btn-close" id="btnCloseClipart" title="Close Panel">&times;</button>
+    </div>
+    <div class="clipart-tabs">
+      <button class="tab-btn active" data-tab="webdev">Web Dev</button>
+      <button class="tab-btn" data-tab="creative">Creative Media</button>
+    </div>
+    <div class="clipart-content">
+      <div class="clipart-grid active" id="grid-webdev">
+        <!-- populated dynamically in main.js -->
+      </div>
+      <div class="clipart-grid" id="grid-creative">
+        <!-- populated dynamically in main.js -->
+      </div>
+    </div>
+    <div class="panel-section clipart-color-section" style="margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 12px;">
+      <span class="section-title">Icon Color</span>
+      <div class="color-palette" id="clipartColorPalette">
+        <button class="color-swatch active" style="background-color: #000000; border: 1px solid var(--border-hover);" data-color="#000000" title="Black"></button>
+        <button class="color-swatch" style="background-color: #ffffff; border: 1px solid var(--border-color);" data-color="#ffffff" title="White"></button>
+        <button class="color-swatch" style="background-color: #ff4757;" data-color="#ff4757" title="Coral Red"></button>
+        <button class="color-swatch" style="background-color: #2ed573;" data-color="#2ed573" title="Lime Green"></button>
+        <button class="color-swatch" style="background-color: #1e90ff;" data-color="#1e90ff" title="Electric Blue"></button>
+        <button class="color-swatch" style="background-color: #ffa502;" data-color="#ffa502" title="Orange Gold"></button>
+        <button class="color-swatch" style="background-color: #00d2d3;" data-color="#00d2d3" title="Turquoise"></button>
+        <button class="color-swatch" style="background-color: #9b59b6;" data-color="#9b59b6" title="Amethyst Purple"></button>
+        <button class="color-swatch custom-color-btn" title="Custom Color">
+          <input type="color" id="clipartCustomColor" value="#000000">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2.5" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Bottom Left Settings & Viewport Navigation -->
+  <div class="canvas-controls-container">
+    <div class="canvas-controls-left">
+      <!-- Icon Pack Panel -->
+      <div class="glass-panel controls-group">
+        <button class="btn-icon" id="btnToggleClipart" title="Icon Pack">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Icon Pack</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="canvas-controls-right">
+      <!-- Viewport Panel -->
+      <div class="glass-panel controls-group">
+        <button class="btn-icon" id="btnZoomOut" title="Zoom Out (Ctrl+Minus)">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <span class="zoom-value" id="zoomVal">100%</span>
+        <button class="btn-icon" id="btnZoomIn" title="Zoom In (Ctrl+Plus)">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button class="btn-icon" id="btnResetZoom" title="Reset Zoom to 100%">
+          <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"><path d="M15 3h6v6"></path><path d="M9 21H3v-6"></path><path d="M21 3l-7 7"></path><path d="M3 21l7-7"></path></svg>
+        </button>
+      </div>
+
+      <!-- History Panel -->
+      <div class="glass-panel controls-group">
+        <button class="btn-icon" id="btnUndo" title="Undo (Ctrl+Z)">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 7v6h6"></path><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path></svg>
+        </button>
+        <button class="btn-icon" id="btnRedo" title="Redo (Ctrl+Y)">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 7v6h-6"></path><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path></svg>
+        </button>
+      </div>
+
+      <!-- Canvas Options Panel -->
+      <div class="glass-panel controls-group canvas-options-group">
+        <!-- Mobile settings trigger -->
+        <button class="btn-icon mobile-more-btn" id="btnMobileMore" title="More Options">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg>
+        </button>
+
+        <div class="canvas-options-inner" id="canvasOptionsInner">
+          <!-- Grid Mode Toggle and Dropdown -->
+          <div class="dropdown-trigger-container">
+            <button class="btn-icon" id="btnGridToggle" title="Grid Settings">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="9" y1="3" x2="9" y2="21"></line><line x1="15" y1="3" x2="15" y2="21"></line><line x1="3" y1="9" x2="21" y2="9"></line><line x1="3" y1="15" x2="21" y2="15"></line></svg>
+            </button>
+            <div class="glass-panel dropdown-menu grid-dropdown-menu" id="gridDropdown">
+              <button class="dropdown-item active" data-grid="grid">
+                <span>Grid Lines</span>
+              </button>
+              <button class="dropdown-item" data-grid="dots">
+                <span>Dotted Grid</span>
+              </button>
+              <button class="dropdown-item" data-grid="ruled">
+                <span>Ruled Lines</span>
+              </button>
+              <button class="dropdown-item" data-grid="isometric">
+                <span>Isometric Grid</span>
+              </button>
+              <button class="dropdown-item" data-grid="none">
+                <span>Blank Canvas</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Fullscreen Toggle -->
+          <button class="btn-icon" id="btnFullscreen" title="Fullscreen (F)">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button class="btn-icon" id="btnThemeToggle" title="Toggle Dark/Light Mode">
+            <span class="theme-icon-sun" style="display: none;">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </span>
+            <span class="theme-icon-moon">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+            </span>
+          </button>
+
+          <!-- Canvas Background Color -->
+          <div class="canvas-bg-picker-wrapper">
+            <button class="btn-icon" id="btnCanvasBg" title="Canvas Background Color">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.3"></circle></svg>
+            </button>
+            <input type="color" id="canvasBgColor" value="#ffffff" style="position:absolute;opacity:0;width:0;height:0;">
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Export Button -->
+          <div class="dropdown-trigger-container">
+            <button class="btn-icon" id="btnExportMenu" title="Export / Save">
+              <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+            </button>
+            <div class="glass-panel dropdown-menu" id="exportDropdown">
+              <button class="dropdown-item" id="btnExportPNG">
+                <span>Export as PNG</span>
+              </button>
+              <button class="dropdown-item" id="btnExportSVG">
+                <span>Export as SVG</span>
+              </button>
+              <button class="dropdown-item" id="btnExportPDF">
+                <span>Export as PDF</span>
+              </button>
+              <button class="dropdown-item" id="btnSaveJSON">
+                <span>Save Project File (.json)</span>
+              </button>
+              <button class="dropdown-item file-upload-wrapper">
+                <span>Load Project File</span>
+                <input type="file" id="btnLoadJSON" accept=".json">
+              </button>
+            </div>
+          </div>
+
+          <!-- Clear Canvas -->
+          <button class="btn-icon btn-danger" id="btnClearBoard" title="Clear Canvas">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+          </button>
+
+          <!-- Keyboard Shortcuts Help -->
+          <button class="btn-icon" id="btnShowHelp" title="Keyboard Shortcuts">
+            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- hidden file input for images -->
+  <input type="file" id="imageInput" accept="image/*" style="display: none;">
+
+  <!-- MODAL: Collaborate / Join Room -->
+  <div class="modal-overlay" id="collabModal">
+    <div class="glass-panel modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Real-Time Collaboration</h2>
+        <button class="btn-icon-small close-modal" id="btnCloseCollabModal">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Work with other users on the same canvas in real-time. Share your board invite link to start collaborating.</p>
+        
+        <div class="form-group">
+          <label for="usernameInput" class="form-label">Your Nickname</label>
+          <input type="text" id="usernameInput" class="form-input" placeholder="e.g. Galileo" maxlength="20">
+        </div>
+
+        <div class="form-group">
+          <label for="roomInput" class="form-label">Room Code / ID</label>
+          <div class="input-with-button">
+            <input type="text" id="roomInput" class="form-input" placeholder="e.g. deep-mind-board" maxlength="32">
+            <button class="btn btn-secondary btn-small" id="btnGenerateRoomId">Random</button>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button class="btn btn-outline" id="btnLeaveCollab" style="display: none;">Disconnect</button>
+          <button class="btn btn-primary" id="btnJoinRoom">Connect & Start Collaborating</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Keyboard Shortcuts Help -->
+  <div class="modal-overlay" id="helpModal">
+    <div class="glass-panel modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title">Keyboard Shortcuts</h2>
+        <button class="btn-icon-small close-modal" id="btnCloseHelpModal">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body shortcut-list">
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>V</kbd> or <kbd>1</kbd></span>
+          <span class="shortcut-desc">Select Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>P</kbd> or <kbd>2</kbd></span>
+          <span class="shortcut-desc">Pencil Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>H</kbd> or <kbd>3</kbd></span>
+          <span class="shortcut-desc">Highlighter Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Z</kbd></span>
+          <span class="shortcut-desc">Group Zone Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>R</kbd> or <kbd>4</kbd></span>
+          <span class="shortcut-desc">Rectangle Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>O</kbd> or <kbd>5</kbd></span>
+          <span class="shortcut-desc">Ellipse/Circle Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>L</kbd> or <kbd>6</kbd></span>
+          <span class="shortcut-desc">Line Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>A</kbd> or <kbd>7</kbd></span>
+          <span class="shortcut-desc">Arrow Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>T</kbd> or <kbd>8</kbd></span>
+          <span class="shortcut-desc">Text Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>S</kbd> or <kbd>9</kbd></span>
+          <span class="shortcut-desc">Sticky Note Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>E</kbd> or <kbd>0</kbd></span>
+          <span class="shortcut-desc">Eraser Tool</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Space</kbd> + drag</span>
+          <span class="shortcut-desc">Pan Board</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Wheel</kbd> / <kbd>Pinch</kbd></span>
+          <span class="shortcut-desc">Zoom Canvas</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Z</kbd></span>
+          <span class="shortcut-desc">Undo</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Y</kbd></span>
+          <span class="shortcut-desc">Redo</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>D</kbd></span>
+          <span class="shortcut-desc">Duplicate Selected Shape</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>A</kbd></span>
+          <span class="shortcut-desc">Select All Elements</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>]</kbd></span>
+          <span class="shortcut-desc">Bring to Front</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>[</kbd></span>
+          <span class="shortcut-desc">Send to Back</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Esc</kbd></span>
+          <span class="shortcut-desc">Deselect / Cancel</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>F</kbd></span>
+          <span class="shortcut-desc">Toggle Fullscreen</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span>
+          <span class="shortcut-desc">Nudge Selection (1px)</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Shift</kbd> + <kbd>Arrow</kbd></span>
+          <span class="shortcut-desc">Nudge Selection (10px)</span>
+        </div>
+        <div class="shortcut-item">
+          <span class="shortcut-keys"><kbd>Delete</kbd> or <kbd>Backspace</kbd></span>
+          <span class="shortcut-desc">Delete Selected Shape</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Selection Context Menu (2-Row Premium) -->
+  <div class="glass-panel context-menu" id="contextMenu" style="display: none;">
+    <!-- Row 1: Structure Actions -->
+    <div class="ctx-row ctx-row-actions">
+      <button class="context-menu-btn" id="ctxDuplicate" title="Clone (Ctrl+D)">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      </button>
+      <button class="context-menu-btn" id="ctxBringToFront" title="Bring to Front (Ctrl+])">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"></polygon><polyline points="2 12.5 12 19 22 12.5"></polyline></svg>
+      </button>
+      <button class="context-menu-btn" id="ctxSendToBack" title="Send to Back (Ctrl+[)">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="2 17 12 23 22 17"></polyline><polyline points="2 12 12 18 22 12"></polyline><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"></polygon></svg>
+      </button>
+      <div class="divider-v"></div>
+      <div class="ctx-opacity-group">
+        <svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" stroke-width="2" fill="none"><circle cx="12" cy="12" r="10" opacity="0.5"></circle></svg>
+        <input type="range" id="ctxOpacity" class="ctx-slider" min="10" max="100" value="100" title="Opacity">
+      </div>
+      <div class="divider-v"></div>
+      <button class="context-menu-btn btn-danger" id="ctxDelete" title="Delete (Del)">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+      </button>
+    </div>
+    <!-- Row 2: Typography (shown for text/sticky) -->
+    <div class="ctx-row ctx-row-typography" id="ctxTypographyRow" style="display: none;">
+      <button class="context-menu-btn" id="ctxBold" title="Bold">
+        <strong style="font-size:13px;">B</strong>
+      </button>
+      <button class="context-menu-btn" id="ctxItalic" title="Italic">
+        <em style="font-size:13px;">I</em>
+      </button>
+      <button class="context-menu-btn" id="ctxUnderline" title="Underline">
+        <span style="font-size:13px;text-decoration:underline;">U</span>
+      </button>
+      <div class="divider-v"></div>
+      <button class="context-menu-btn" id="ctxAlignLeft" title="Align Left">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="15" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <button class="context-menu-btn" id="ctxAlignCenter" title="Align Center">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="6" y1="12" x2="18" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <button class="context-menu-btn" id="ctxAlignRight" title="Align Right">
+        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="9" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+      </button>
+      <div class="divider-v"></div>
+      <div class="ctx-fontsize-group">
+        <button class="context-menu-btn" id="ctxFontMinus" title="Decrease Font Size">−</button>
+        <span class="ctx-fontsize-val" id="ctxFontSizeVal">16</span>
+        <button class="context-menu-btn" id="ctxFontPlus" title="Increase Font Size">+</button>
+      </div>
+      <div class="divider-v"></div>
+      <div class="ctx-sticky-colors" id="ctxStickyColors">
+        <button class="ctx-color-dot" data-sticky-color="#fff9c4" style="background:#fff9c4;" title="Yellow"></button>
+        <button class="ctx-color-dot" data-sticky-color="#ffd6e0" style="background:#ffd6e0;" title="Pink"></button>
+        <button class="ctx-color-dot" data-sticky-color="#c3f0ca" style="background:#c3f0ca;" title="Green"></button>
+        <button class="ctx-color-dot" data-sticky-color="#bde0fb" style="background:#bde0fb;" title="Blue"></button>
+        <button class="ctx-color-dot" data-sticky-color="#e8d5f5" style="background:#e8d5f5;" title="Purple"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- External Libraries -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <!-- Entry Script -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
