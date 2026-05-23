@@ -4,11 +4,11 @@ FROM node:20-alpine
 # Set working directory
 WORKDIR /app
 
-# Copy package manifests first for optimal caching
-COPY package.json package-lock.json ./
+# Copy package manifest for dependency installation
+COPY package.json ./
 
 # Install production dependencies
-RUN npm ci --only=production
+RUN npm install --only=production
 
 # Copy application files
 COPY server.js index.html styles.css favicon.* ./
